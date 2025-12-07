@@ -1,0 +1,128 @@
+<template>
+
+    <div class="main-container">
+
+        <lightning-card>
+            <div class="header">
+                <h2 class="slds-text-heading_medium">Export Query</h2>
+                <div class="header-btn">
+                    <lightning-button-group>
+                        <lightning-button-menu 
+                            label="Query History" 
+                            variant="neutral" 
+                            alternative-text="Query History"
+                            onselect={handleHistorySelect}>
+                            <template if:true={queryHistory.length}>
+                                <template for:each={queryHistory} for:item="q">
+                                    <lightning-menu-item
+                                        key={q}
+                                        value={q}
+                                        label={q}>
+                                    </lightning-menu-item>
+                                </template>
+                            </template>
+                            <template if:false={queryHistory.length}>
+                                <lightning-menu-item value="nohistory" label="No queries yet" disabled></lightning-menu-item>
+                            </template>
+                        </lightning-button-menu>
+                        <lightning-button 
+                            label="Clear"
+                            onclick={clearHistory}>
+                        </lightning-button>
+                    </lightning-button-group>
+                </div>
+            </div>
+        <div class="slds-m-around_medium">
+            <textarea
+                value={inputquery} 
+                oninput={handleQueryChange}
+                onmouseup={handleCursorChange}
+                onkeyup={handleCursorChange}
+                maxlength="255"
+                rows="5"
+            ></textarea>
+        </div>
+        <div class="autocomplete-header">
+            <span>{autocompleteMessage}</span>
+            <div class="flex-right">
+                <lightning-button variant="brand" label="Run Export" onclick={runQuery}></lightning-button>
+                <span class="dropdown-icon" onclick={getToggle}><p>&#x25BC;</p></span>
+            </div>
+        </div>
+        <template if:true={filteredResults.length}>
+            <div class="suggestion-panel" data-id="dropdown">
+                <template for:each={filteredResults} for:item="item">
+                    <div key={item.value}
+                        data-type={item.type}
+                        data-value={item.value}
+                        data-lookup={item.lookup}
+                        data-objectapi={item.objectApiName}
+                        onclick={handleResultSelect}>
+                        <span class="suggested-object">{item.label}</span>
+                    </div>
+                </template>
+            </div>
+        </template>
+    </lightning-card>
+
+    <br>
+
+    <lightning-card class="table">
+        <div class="table-header">
+            <h2 class="slds-text-heading_medium">Export Result</h2>
+
+            <div class="header">
+                <lightning-button-group>
+                    <lightning-button label="Copy(Excel)" onclick={copyAsExcel} disabled={disableActions}></lightning-button>
+                    <lightning-button label="Copy(CSV)" onclick={copyAsCSV} disabled={disableActions}></lightning-button>
+                    <lightning-button label="Copy(JSON)" onclick={copyAsJSON} disabled={disableActions}></lightning-button>
+                    <lightning-button-icon icon-name="action:download" alternative-text="Download" onclick={downloadExcel} disabled={disableActions}></lightning-button-icon>
+                </lightning-button-group>
+            </div>
+
+            <template if:true={recordCount}>
+                <span class="rows-count">Exported {recordCount} records</span>
+            </template>
+        </div>
+
+        <template if:true={queryError}>
+            <pre class="error-box">
+                {queryError}
+            </pre>
+        </template>
+        <template if:false={queryError}>
+            <div class="scroll-container">
+                <table class="slds-table slds-table_bordered slds-table_cell-buffer">
+                    <thead>
+                        <tr>
+                            <template for:each={columnLabels} for:item="col">
+                                <th key={col}>{col}</th>
+                            </template>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <template for:each={tableData} for:item="row">
+                            <tr key={row.id}>
+                                <template for:each={row.cells} for:item="cell">
+                                    <td key={cell.label}>
+                                        <template if:true={cell.isLink}>
+                                            <a href={cell.value} target="_blank">{cell.label}</a>
+                                        </template>
+                                        <template if:false={cell.isLink}>
+                                            {cell.value}
+                                        </template>
+                                    </td>
+                                </template>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+        </template>
+    </lightning-card>
+
+
+    </div>
+
+</template>
